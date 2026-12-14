@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Презентации для клиента — MONARCH DEVELOPER HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<style>
+  :root { --ink:#0C0C0A; --muted:#6b6b60; --line:#E3DFD0; --bg:#EEECE4; --hub:#FDEE00;
+          --a:#0C0C0A; --a2:#FDEE00; --soft:#F6F4EC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 'Onest',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  .app { display:grid; grid-template-columns:380px 1fr; min-height:100vh; }
+  /* ---------- панель ---------- */
+  .panel { background:#fff; border-right:1px solid var(--line); height:100vh; overflow-y:auto; position:sticky; top:0; }
+  .ph { background:var(--hub); padding:14px 16px; border-bottom:2px solid var(--ink); }
+  .ph .kick { display:inline-block; background:var(--ink); color:var(--hub); font-weight:800; font-size:10px; letter-spacing:.12em; padding:2px 9px; border-radius:999px; }
+  .ph h1 { margin:4px 0 0; font-size:18px; font-weight:800; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:12px 14px 4px; }
+  .tabs button { font:inherit; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:8px 4px; cursor:pointer; line-height:1.2; }
+  .tabs button small { display:block; font-weight:500; color:var(--muted); font-size:11px; }
+  .tabs button.on { background:var(--ink); color:var(--hub); border-color:var(--ink); }
+  .tabs button.on small { color:#d8d29a; }
+  fieldset { border:0; border-top:1px solid var(--line); margin:10px 0 0; padding:10px 14px 4px; }
+  legend { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:0 4px 0 0; }
+  .row { display:flex; flex-direction:column; gap:3px; margin:6px 0; font-size:12px; font-weight:600; color:#3b3b35; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  input[type=text], input[type=tel], input[type=email], input[type=number], select, textarea { font:inherit; font-size:13px; font-weight:400; padding:7px 9px; border:1px solid #cfcab8; border-radius:9px; background:#fff; color:var(--ink); width:100%; }
+  textarea { resize:vertical; min-height:58px; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--ink); outline-offset:0; }
+  .file { display:flex; align-items:center; gap:8px; font-weight:500; }
+  .file input { display:none; }
+  .btn { font:inherit; font-size:12px; font-weight:700; border:1px solid var(--ink); background:#fff; border-radius:9px; padding:6px 10px; cursor:pointer; }
+  .btn.main { background:var(--ink); color:var(--hub); font-size:14px; padding:11px 14px; width:100%; }
+  .btn.small { padding:3px 8px; font-size:11px; }
+  .thumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .thumbs .t { position:relative; width:64px; height:48px; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:#f2f0e8 center/cover no-repeat; }
+  .thumbs .t button { position:absolute; top:1px; right:1px; border:0; background:rgba(0,0,0,.65); color:#fff; border-radius:50%; width:16px; height:16px; font-size:11px; line-height:16px; padding:0; cursor:pointer; }
+  .units { display:flex; flex-direction:column; gap:6px; }
+  .unit { border:1px solid var(--line); border-radius:10px; padding:7px 9px; font-weight:500; }
+  .unit label { display:flex; gap:8px; align-items:baseline; cursor:pointer; }
+  .unit .pr { margin-left:auto; font-weight:700; white-space:nowrap; }
+  .unit .src { color:var(--muted); font-size:11px; }
+  .unit .file { margin-top:5px; font-size:11px; }
+  .hint { color:var(--muted); font-size:11px; font-weight:400; }
+  .pins { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+  .pins div { display:flex; gap:6px; align-items:center; }
+  .pins b { width:20px; height:20px; border-radius:50%; background:var(--a); color:var(--a2); display:inline-flex; align-items:center; justify-content:center; font-size:11px; flex:none; }
+  .themes { display:flex; gap:6px; }
+  .themes button { flex:1; border:1px solid var(--line); border-radius:9px; padding:6px 4px; font:inherit; font-size:11px; cursor:pointer; background:#fff; }
+  .themes button.on { outline:2px solid var(--ink); }
+  .themes i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:3px; vertical-align:-1px; }
+  .foot { padding:12px 14px 22px; border-top:1px solid var(--line); margin-top:10px; position:sticky; bottom:0; background:#fff; }
+  .warn { background:#FFF9B8; border:1px solid #ece48a; border-radius:9px; padding:7px 9px; font-size:12px; margin:8px 0 0; }
+  .warn:empty { display:none; }
+  [hidden] { display:none !important; }
+
+  /* ---------- превью ---------- */
+  .stage { padding:28px; overflow:auto; }
+  .stage .cap { color:var(--muted); font-size:12px; margin:0 auto 8px; width:210mm; }
+  .page { width:210mm; height:297mm; margin:0 auto 26px; background:#fff; box-shadow:0 6px 30px rgba(12,12,10,.18); position:relative; overflow:hidden; color:var(--ink); display:flex; flex-direction:column; }
+  .ph-img { background:var(--soft) center/cover no-repeat; position:relative; }
+  .ph-img.empty::after { content:attr(data-empty); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#a19d8c; font-size:12px; text-align:center; padding:10px; border:1.5px dashed #d6d2c2; }
+  .pad { padding:12mm 14mm; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:7mm 14mm 5mm; }
+  .topbar img { max-height:13mm; max-width:55mm; object-fit:contain; }
+  .topbar .lbl { font-size:9pt; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .co-name { font-weight:800; font-size:12pt; }
+  h2.ttl { font-size:30pt; line-height:1.02; font-weight:800; letter-spacing:-.02em; margin:0; }
+  .sub { color:var(--muted); font-size:11pt; margin-top:2mm; }
+  .facts { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  .facts div { border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:3mm 3.5mm; }
+  .facts small { display:block; color:var(--muted); font-size:7.5pt; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+  .facts b { font-size:11pt; font-weight:700; }
+  .pricebox { background:var(--a); color:#fff; border-radius:4mm; padding:5mm 6mm; display:flex; align-items:center; gap:6mm; }
+  .pricebox .big { font-size:22pt; font-weight:800; color:var(--a2); white-space:nowrap; }
+  .pricebox .meta { font-size:8.5pt; line-height:1.4; opacity:.9; }
+  .chips { display:flex; flex-wrap:wrap; gap:2mm; }
+  .chips span { border:1px solid var(--line); border-radius:999px; padding:1mm 3.5mm; font-size:9pt; background:var(--soft); }
+  .agent { display:flex; align-items:center; gap:5mm; border-top:2px solid var(--a); padding-top:4mm; }
+  .agent .ph2 { width:20mm; height:20mm; border-radius:50%; background:var(--soft) center/cover no-repeat; flex:none; }
+  .agent .who { font-size:12pt; font-weight:800; }
+  .agent .ct { font-size:9.5pt; color:#33332d; }
+  .agent img.logo { max-height:14mm; max-width:45mm; margin-left:auto; object-fit:contain; }
+  .disc { font-size:7pt; color:var(--muted); line-height:1.35; }
+  .grow { flex:1; }
+  .sec-t { font-size:9pt; letter-spacing:.14em; text-transform:uppercase; font-weight:800; color:var(--muted); margin:0 0 3mm; }
+  .txt { font-size:10.5pt; line-height:1.55; white-space:pre-wrap; }
+  .gal { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+  .gal .ph-img { height:62mm; border-radius:2mm; }
+  .plans { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+  .plans.one { grid-template-columns:1fr; }
+  .plan { border:1px solid var(--line); border-radius:3mm; overflow:hidden; display:flex; flex-direction:column; }
+  .plan .ph-img { background-size:contain; background-color:#fff; flex:1; min-height:60mm; }
+  .plan .pl { padding:3mm 4mm; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:4mm; align-items:baseline; }
+  .plan .pl b { font-size:12pt; }
+  .plan .pl .p { font-weight:800; white-space:nowrap; }
+  .plan .pl .s { display:block; color:var(--muted); font-size:7.5pt; font-weight:400; }
+  .site { position:relative; flex:1; border-radius:3mm; overflow:hidden; background-size:contain; background-color:#fff; }
+  .site .pin { position:absolute; transform:translate(-50%,-50%); width:7mm; height:7mm; border-radius:50%; background:var(--a); color:var(--a2); font-weight:800; font-size:9pt; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+  .legendp { columns:2; font-size:9.5pt; margin-top:4mm; }
+  .legendp div { break-inside:avoid; margin-bottom:1.5mm; display:flex; gap:2.5mm; align-items:center; }
+  .legendp b { width:5.5mm; height:5.5mm; border-radius:50%; background:var(--a); color:var(--a2); font-size:8pt; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .mapbox { height:95mm; border-radius:3mm; overflow:hidden; background:var(--soft); position:relative; }
+  .mapbox .maplibregl-ctrl-attrib { font-size:7px; }
+  .mapimg { width:100%; height:100%; object-fit:cover; display:block; }
+  .hero { height:148mm; position:relative; }
+  .hero .ovl { position:absolute; left:0; right:0; bottom:0; padding:10mm 14mm 9mm; background:linear-gradient(180deg,rgba(12,12,10,0),rgba(12,12,10,.78)); color:#fff; }
+  .hero .ovl .sub { color:rgba(255,255,255,.85); }
+  .hero .logo { position:absolute; top:7mm; right:10mm; background:#fff; border-radius:2mm; padding:2mm 3mm; }
+  .hero .logo img { max-height:11mm; max-width:45mm; display:block; }
+  .pnum { position:absolute; bottom:6mm; right:14mm; font-size:8pt; color:var(--muted); }
+  .brochure { width:210mm; margin:0 auto; background:#fff; border-radius:12px; padding:18px 20px; box-shadow:0 6px 30px rgba(12,12,10,.12); }
+  .bpages { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; margin-top:14px; }
+  .bp { border:2px solid var(--line); border-radius:8px; padding:6px; background:#fafaf6; cursor:pointer; position:relative; }
+  .bp canvas { width:100%; display:block; border-radius:4px; background:#fff; }
+  .bp .n { font-size:11px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between; }
+  .bp.del { border-color:#d0453a; }
+  .bp.del canvas { opacity:.3; }
+  .bp.del .n b { color:#d0453a; }
+  .drop { border:2px dashed #cfcab8; border-radius:12px; padding:30px; text-align:center; color:var(--muted); cursor:pointer; background:var(--soft); }
+  .drop.over { border-color:var(--ink); }
+
+  @media print {
+    @page { size:A4; margin:0; }
+    body { background:#fff; }
+    .app { display:block; }
+    .panel, .stage .cap, .brochure { display:none !important; }
+    .stage { padding:0; overflow:visible; }
+    .page { margin:0; box-shadow:none; break-after:page; page-break-after:always; }
+    .page:last-child { break-after:auto; page-break-after:auto; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="panel">
+  <div class="ph"><span class="kick">MONARCH DEVELOPER HUB</span><h1>Презентация для клиента</h1></div>
+  <div class="tabs" id="tabs">
+    <button data-m="card">Карточка<small>1 страница</small></button>
+    <button data-m="pres">Презентация<small>5 страниц</small></button>
+    <button data-m="brochure">Брошюра<small>PDF застройщика</small></button>
+  </div>
+
+  <fieldset id="fsAgent">
+    <legend>Агент <span class="hint">— сохраняется в этом браузере</span></legend>
+    <div class="two">
+      <label class="row">Имя<input type="text" id="aName" placeholder="Имя Фамилия"></label>
+      <label class="row">Компания<input type="text" id="aCo" placeholder="Monarch"></label>
+    </div>
+    <div class="two">
+      <label class="row">Телефон / WhatsApp<input type="tel" id="aPhone"></label>
+      <label class="row">Telegram<input type="text" id="aTg" placeholder="@username"></label>
+    </div>
+    <label class="row">Email<input type="email" id="aMail"></label>
+    <div class="two">
+      <div class="row">Логотип компании<label class="file"><input type="file" id="aLogo" accept="image/*"><span class="btn small">Загрузить</span><span class="thumbs" id="aLogoT"></span></label></div>
+      <div class="row">Фото агента<label class="file"><input type="file" id="aPhoto" accept="image/*"><span class="btn small">Загрузить</span><span class="thumbs" id="aPhotoT"></span></label></div>
+    </div>
+    <div class="row">Оформление<div class="themes" id="themes"></div></div>
+  </fieldset>
+
+  <div id="objPanel">
+  <fieldset>
+    <legend>Объект</legend>
+    <label class="row"><input type="text" id="q" placeholder="Поиск: название, застройщик, район"></label>
+    <label class="row"><select id="proj" size="6"></select></label>
+  </fieldset>
+
+  <fieldset>
+    <legend id="unitsLegend">Квартиры</legend>
+    <div class="units" id="units"></div>
+    <div id="cardExtra">
+      <div class="two">
+        <label class="row">Этаж<input type="text" id="cFloor" placeholder="например, 12"></label>
+        <label class="row">Вид<input type="text" id="cView" placeholder="море, город, бассейн"></label>
+      </div>
+      <label class="row">Площадь, м² <span class="hint">если выбран конкретный лот</span><input type="number" id="cArea" step="0.1" min="0"></label>
+      <label class="row">Цена лота, ฿ <span class="hint">необязательно; без неё — цена «от» по типу</span><input type="number" id="cPrice" step="1000" min="0"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Фото и графика</legend>
+    <div class="row">Рендеры и фото <span class="hint">первое — на обложку</span><label class="file"><input type="file" id="iPhotos" accept="image/*" multiple><span class="btn small">Добавить</span></label><div class="thumbs" id="photosT"></div></div>
+    <div class="row" id="siteRow">Генплан <span class="hint">клик по генплану в превью ставит метку</span><label class="file"><input type="file" id="iSite" accept="image/*"><span class="btn small">Загрузить</span><span class="thumbs" id="siteT"></span></label>
+      <div class="pins" id="pins"></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Тексты</legend>
+    <label class="row">Коротко о комплексе<textarea id="tDesc" rows="4"></textarea></label>
+    <label class="row" id="moreRow">Дополнительно <span class="hint">страница 2</span><textarea id="tMore" rows="5" placeholder="Концепция, отделка, управляющая компания, условия покупки…"></textarea></label>
+    <label class="row">Удобства <span class="hint">через запятую</span><input type="text" id="tAmen" placeholder="бассейн, фитнес, коворкинг, охрана 24/7"></label>
+  </fieldset>
+  </div>
+
+  <div class="foot" id="foot">
+    <button class="btn main" id="printBtn">Сохранить в PDF</button>
+    <div class="hint" style="margin-top:6px">Откроется окно печати: выберите «Сохранить как PDF», поля — «Нет».</div>
+    <div class="warn" id="warn"></div>
+  </div>
+</aside>
+
+<main class="stage" id="stage">
+  <div id="pages"></div>
+  <div class="brochure" id="broch" hidden>
+    <h2 style="margin:0 0 4px;font-size:20px">Брошюра застройщика</h2>
+    <div class="hint" style="font-size:13px">PDF застройщика почти без изменений: убираем страницы с контактами застройщика и ставим логотип агента. Цены, если они есть в брошюре, остаются. Файл обрабатывается только в этом браузере и никуда не отправляется.</div>
+    <div class="drop" id="drop" style="margin-top:14px">Перетащите PDF застройщика сюда или нажмите, чтобы выбрать<input type="file" id="bFile" accept="application/pdf" hidden></div>
+    <div id="bCtl" hidden>
+      <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px">
+        <label class="row" style="margin:0">Логотип<select id="bPos"><option value="tr">справа сверху</option><option value="br">справа снизу</option><option value="tl">слева сверху</option><option value="bl">слева снизу</option></select></label>
+        <label class="row" style="margin:0">Размер<select id="bSize"><option value="0.12">маленький</option><option value="0.16" selected>средний</option><option value="0.22">крупный</option></select></label>
+        <label class="row" style="margin:0;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="bBack" checked> белая подложка</label>
+        <button class="btn main" id="bGo" style="width:auto;margin-left:auto">Скачать брошюру</button>
+      </div>
+      <div class="hint" id="bInfo" style="margin-top:8px"></div>
+      <div class="bpages" id="bPages"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+const DATA = {"projects": [{"id": "aquarous", "name": "Aquarous Jomtien Pattaya", "name_th": "อควารัส จอมเทียน พัทยา", "developer": "AssetWise Public Company Limited", "district": "Jomtien", "type": "кондоминиум", "buildings": "2", "floors": "47", "units": "606", "completion": "Q4 2027", "stage": "строится", "ownership": "", "lat": 12.888374, "lng": 100.882135, "sea_m": 600}, {"id": "arom_jomtien", "name": "Arom Jomtien", "name_th": "อารมณ์ จอมเทียน", "developer": "Colours Development Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "1", "floors": "45", "units": "315", "completion": "Q1 2026", "stage": "сдан", "ownership": "", "lat": 12.891768, "lng": 100.873617, "sea_m": 130}, {"id": "arom_wongamat", "name": "Arom Wongamat", "name_th": "อารมณ์ วงศ์อมาตย์", "developer": "Colours Development Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "1", "floors": "55", "units": "319", "completion": "2024", "stage": "сдан", "ownership": "", "lat": 12.965126, "lng": 100.884289, "sea_m": 60}, {"id": "avenue_boutique", "name": "Avenue Boutique Condominium", "name_th": "แอเวนิว บูทีค คอนโดมิเนียม", "developer": "Cosy Beach View / Maimon David Marsiano", "district": "Central Pattaya", "type": "кондоминиум", "buildings": "2", "floors": "8", "units": "276", "completion": "Q2 2029", "stage": "строится", "ownership": "фрихолд", "lat": 12.928105, "lng": 100.882587, "sea_m": 590}, {"id": "beverly_hills", "name": "Beverly Hills", "name_th": "เดอะ ริเวียร่า เบเวอร์ลี่ ฮิลส์", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "3", "floors": "8", "units": "443", "completion": "Q3 2028", "stage": "строится", "ownership": "", "lat": 12.899185, "lng": 100.881787, "sea_m": 1330}, {"id": "celine_wongamat", "name": "Celine Wongamat", "name_th": "เซลีน วงศ์อมาตย์", "developer": "Shuen Jit Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "1", "floors": "8", "units": "126", "completion": "Q3 2029", "stage": "строится", "ownership": "фрихолд", "lat": 12.961058, "lng": 100.889261, "sea_m": 510}, {"id": "copacabana_coral_reef", "name": "Copacabana Coral Reef", "name_th": "โคปาคาบ่าน่า คอรัล รีฟ", "developer": "Rhom Bho Property Public Company Limited", "district": "Jomtien", "type": "кондоминиум", "buildings": "1", "floors": "55", "units": "1897", "completion": "Q2 2028", "stage": "строится", "ownership": "", "lat": 12.895804, "lng": 100.875621, "sea_m": 580}, {"id": "dcondo_vite", "name": "Dcondo Vite", "name_th": "ดีคอนโด ไวท์ พัทยา", "developer": "Sansiri Public Company Limited", "district": "Naklua", "type": "кондоминиум", "buildings": "2", "floors": "8", "units": "495", "completion": "Q4 2027", "stage": "строится", "ownership": "", "lat": 12.956083, "lng": 100.897194, "sea_m": 1420}, {"id": "dusit_grand_park_1", "name": "Dusit Grand Park", "name_th": "", "developer": "Dusit Pattaya Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "1", "floors": "33", "units": "184", "completion": "2017", "stage": "сдан", "ownership": "фрихолд", "lat": 12.899619, "lng": 100.88022, "sea_m": 1230}, {"id": "eco_home_bangsaray", "name": "ECO HOME Bang Saray", "name_th": "", "developer": "Sisaran Group (Sisaran Development)", "district": "Bang Saray", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "не указано", "ownership": "", "lat": 12.763464, "lng": 100.897158, "sea_m": 490}, {"id": "eco_resort", "name": "ECO RESORT", "name_th": "", "developer": "Sisaran Group (Sisaran Development)", "district": "Bang Saray", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "2026", "stage": "проект", "ownership": "фрихолд", "lat": 12.763139, "lng": 100.897895, "sea_m": 570}, {"id": "elegance_residence", "name": "Elegance Residence Pratumnak", "name_th": "เอลิแกนซ์ เรสซิเดนซ์", "developer": "AML Developments Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "1", "floors": "14", "units": "75", "completion": "Q4 2029", "stage": "проект", "ownership": "фрихолд", "lat": 12.922115, "lng": 100.861451, "sea_m": 260}, {"id": "embassy_life", "name": "Embassy Life", "name_th": "เอ็มบาสซี ไลฟ์ คอนโด", "developer": "The Embassy Development Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "3", "floors": "25", "units": "", "completion": "Q4 2029", "stage": "строится", "ownership": "", "lat": 12.886105, "lng": 100.884725, "sea_m": 650}, {"id": "embassy_world_pattaya", "name": "Embassy World Pattaya", "name_th": "", "developer": "The Embassy Development Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "6", "floors": "8", "units": "", "completion": "2031", "stage": "проект", "ownership": "", "lat": 12.88512, "lng": 100.886581, "sea_m": 750}, {"id": "grand_bay_view", "name": "Grand Bay View Condominium", "name_th": "แกรนด์ เบย์ วิว", "developer": "Cosy Beach View / Maimon David Marsiano", "district": "Central Pattaya", "type": "кондоминиум", "buildings": "2", "floors": "45", "units": "1114", "completion": "Q4 2030", "stage": "проект", "ownership": "фрихолд"}, {"id": "grand_solaire", "name": "Grand Solaire", "name_th": "แกรนด์ โซแลร์ พัทยา", "developer": "SLR Development Co., Ltd.", "district": "Thappraya", "type": "кондоминиум", "buildings": "1", "floors": "67", "units": "2470", "completion": "Q1 2027", "stage": "строится", "ownership": "", "lat": 12.912518, "lng": 100.87051, "sea_m": 1430}, {"id": "grand_solaire_noble", "name": "Grand Solaire Noble", "name_th": "แกรนด์ โซแลร์ โนเบิล", "developer": "SLR Development Co., Ltd.", "district": "Thappraya", "type": "кондоминиум", "buildings": "1", "floors": "50", "units": "1750", "completion": "Q4 2028", "stage": "строится", "ownership": "", "lat": 12.9202, "lng": 100.877514, "sea_m": 890}, {"id": "harmonia_city_garden", "name": "Harmonia City Garden", "name_th": "ฮาร์โมเนีย ซิตี้ การ์เด้น", "developer": "Global Top Group Co., Ltd.", "district": "Thappraya", "type": "кондоминиум", "buildings": "4", "floors": "8", "units": "656", "completion": "Q1 2027", "stage": "строится", "ownership": "фрихолд", "lat": 12.918621, "lng": 100.877709, "sea_m": 1050}, {"id": "level_pratumnak", "name": "Level Pratumnak Pattaya", "name_th": "เลเวล พระตำหนัก พัทยา", "developer": "Level Up Homes", "district": "Pratumnak", "type": "кондоминиум", "buildings": "1", "floors": "8", "units": "139", "completion": "Q4 2028", "stage": "строится", "ownership": "фрихолд", "lat": 12.913369, "lng": 100.866294, "sea_m": 980}, {"id": "love_it_wongamat", "name": "Love It Wongamat Beach", "name_th": "เลิฟ อิธ วงศ์อมาตย์ บีช", "developer": "Global Top Group Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "4", "floors": "8", "units": "746", "completion": "Q4 2029", "stage": "строится", "ownership": "", "lat": 12.965312, "lng": 100.890812, "sea_m": 750}, {"id": "marina_golden_bay_2", "name": "Marina Golden Bay (фаза 2)", "name_th": "มารีน่า โกลเด้น เบย์", "developer": "Global Top Group Co., Ltd.", "district": "South Pattaya", "type": "кондоминиум", "buildings": "3", "floors": "51", "units": "1406", "completion": "Q1 2028", "stage": "строится", "ownership": "фрихолд", "lat": 12.909111, "lng": 100.884338, "sea_m": 2260}, {"id": "ocean_horizon", "name": "Ocean Horizon Beachfront Pattaya", "name_th": "โอเชี่ยน โฮไรซอน บีชฟรอนท์ พัทยา", "developer": "Blue Sky Group", "district": "Na Jomtien", "type": "кондоминиум", "buildings": "7", "floors": "7", "units": "748", "completion": "2024", "stage": "сдан", "ownership": "фрихолд", "lat": 12.850172, "lng": 100.90484, "sea_m": 470}, {"id": "olympus_city_garden", "name": "Olympus City Garden", "name_th": "", "developer": "Global Top Group Co., Ltd.", "district": "", "type": "", "buildings": "", "floors": "", "units": "", "completion": "2022", "stage": "сдан", "ownership": ""}, {"id": "once_wongamat", "name": "Once Wongamat", "name_th": "วันส์ วงศ์อมาตย์", "developer": "Honour Ones Co., Ltd.", "district": "Naklua", "type": "кондоминиум", "buildings": "1", "floors": "56", "units": "548", "completion": "Q1 2028", "stage": "строится", "ownership": "", "lat": 12.952425, "lng": 100.889257, "sea_m": 690}, {"id": "panora_estuaria", "name": "Panora Estuaria", "name_th": "พาโนรา เอสทัวเรีย", "developer": "Blue Sky Group", "district": "Na Jomtien", "type": "кондоминиум", "buildings": "4", "floors": "8", "units": "264", "completion": "Q4 2026", "stage": "строится", "ownership": "фрихолд", "lat": 12.824303, "lng": 100.912207, "sea_m": 180}, {"id": "pristine_park_3", "name": "Pristine Park 3", "name_th": "", "developer": "Dusit Pattaya Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "6", "floors": "8", "units": "1200", "completion": "Q4 2027", "stage": "строится", "ownership": "", "lat": 12.900807, "lng": 100.887872, "sea_m": 1960}, {"id": "pty_residence_sai_1", "name": "PTY Residence Sai 1", "name_th": "พีทีวาย เรสซิเดนซ์ สาย 1", "developer": "Sansiri Public Company Limited", "district": "Central Pattaya", "type": "кондоминиум", "buildings": "1", "floors": "27", "units": "327", "completion": "Q2 2027", "stage": "строится", "ownership": "фрихолд", "lat": 12.929103, "lng": 100.876798, "sea_m": 70}, {"id": "riviera_bel_air", "name": "Riviera Bel Air Jomtien", "name_th": "ริเวียร่า เบล แอร์ จอมเทียน", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "3", "floors": "8", "units": "469", "completion": "Q2 2028", "stage": "строится", "ownership": "фрихолд"}, {"id": "riviera_malibu", "name": "Riviera Malibu", "name_th": "เดอะ ริเวียร่า มาริบู", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "1", "floors": "30", "units": "275", "completion": "Q4 2026", "stage": "строится", "ownership": "", "lat": 12.912446, "lng": 100.863314, "sea_m": 680}, {"id": "riviera_ocean_drive", "name": "Riviera Ocean Drive", "name_th": "", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "сдан", "ownership": "", "lat": 12.894386, "lng": 100.876573, "sea_m": 560}, {"id": "sea_sky_by_sands", "name": "Sea Sky by Sands", "name_th": "ซี สกาย บาย แซนด์", "developer": "Sands Group", "district": "Pratumnak", "type": "кондоминиум", "buildings": "1", "floors": "20", "units": "120", "completion": "Q4 2029", "stage": "проект", "ownership": "фрихолд", "lat": 12.91267, "lng": 100.857489, "sea_m": 70}, {"id": "sea_zen", "name": "Sea Zen Condominium", "name_th": "", "developer": "Sisaran Group (Sisaran Development)", "district": "Bang Saray", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "2018", "stage": "сдан", "ownership": "фрихолд", "lat": 12.759686, "lng": 100.882835, "sea_m": 160}, {"id": "seaspire", "name": "Seaspire Jomtien", "name_th": "ซีสไพร์ จอมเทียน", "developer": "Dusit High Tower Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "1", "floors": "50", "units": "500", "completion": "Q4 2028", "stage": "проект", "ownership": "", "lat": 12.892876, "lng": 100.872605, "sea_m": 120}, {"id": "secret_garden_condominium", "name": "Secret Garden Condominium", "name_th": "", "developer": "Shuen Jit Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "не указано", "ownership": "", "lat": 12.960891, "lng": 100.889713, "sea_m": 560}, {"id": "seven_seas_cote_dazur", "name": "Seven Seas Cote d'Azur", "name_th": "", "developer": "Universal Group (Thailand) Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "сдан", "ownership": "", "lat": 12.860912, "lng": 100.900123, "sea_m": 530}, {"id": "seven_seas_le_carnival", "name": "Seven Seas Le Carnival", "name_th": "เซเว่น ซีส์ เลอ คาร์นิวัล", "developer": "Universal Group (Thailand) Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "4", "floors": "28", "units": "1500", "completion": "Q2 2026", "stage": "строится", "ownership": "фрихолд", "lat": 12.890573, "lng": 100.889377, "sea_m": 1360}, {"id": "siam_oriental_beach", "name": "Siam Oriental Beach", "name_th": "", "developer": "Siam Oriental Trading Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "не указано", "ownership": "", "lat": 12.91378, "lng": 100.864178, "sea_m": 750}, {"id": "siam_oriental_dream", "name": "Siam Oriental Dream", "name_th": "สยาม โอเรียนเต็ล ดรีม", "developer": "Siam Oriental Trading Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "1", "floors": "8", "units": "185", "completion": "Q2 2026", "stage": "строится", "ownership": "фрихолд", "lat": 12.91418, "lng": 100.864178, "sea_m": 750}, {"id": "siam_oriental_oasis", "name": "Siam Oriental Oasis", "name_th": "สยาม โอเรียนเต็ล โอเอซิส", "developer": "Siam Oriental Trading Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "3", "floors": "8", "units": "377", "completion": "Q4 2027", "stage": "строится", "ownership": "фрихолд", "lat": 12.914269, "lng": 100.864178, "sea_m": 750}, {"id": "siam_oriental_plaza", "name": "Siam Oriental Plaza", "name_th": "", "developer": "Siam Oriental Trading Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "2017", "stage": "сдан", "ownership": "фрихолд", "lat": 12.91582, "lng": 100.863522, "sea_m": 690}, {"id": "siam_oriental_star", "name": "Siam Oriental Star", "name_th": "", "developer": "Siam Oriental Trading Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "2021", "stage": "сдан", "ownership": "фрихолд", "lat": 12.911409, "lng": 100.867411, "sea_m": 1090}, {"id": "siam_oriental_tropical", "name": "Siam Oriental Tropical Garden", "name_th": "", "developer": "Siam Oriental Trading Co., Ltd.", "district": "Pratumnak", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "2016", "stage": "сдан", "ownership": "фрихолд", "lat": 12.913443, "lng": 100.861972, "sea_m": 510}, {"id": "lucean_bay_jomtien", "name": "Skypark Lucean Jomtien Pattaya", "name_th": "ลูเซียน เบย์ จอมเทียน", "developer": "Lunique Real Estate Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "3", "floors": "60", "units": "568", "completion": "Q4 2031", "stage": "проект", "ownership": "", "lat": 12.899226, "lng": 100.87131, "sea_m": 480}, {"id": "soondri_wongamat", "name": "SOONDRI Wongamat Beach", "name_th": "ซูนดรี วงศ์อมาตย์ บีช", "developer": "CRAFTWORK CO., LTD.", "district": "Wongamat", "type": "кондоминиум", "buildings": "1", "floors": "53", "units": "292", "completion": "Q1 2031", "stage": "проект", "ownership": "", "lat": 12.967122, "lng": 100.883318, "sea_m": 20}, {"id": "sunplay_bangsaray", "name": "Sunplay Bangsaray", "name_th": "", "developer": "Sunplay Asia Co., Ltd. (Sunplay Bangsaray Property)", "district": "Bang Saray", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "проект", "ownership": "фрихолд", "lat": 12.750392, "lng": 100.920408, "sea_m": 3290}, {"id": "tait_pattaya", "name": "Tait Pattaya", "name_th": "เทตต์ พัทยา", "developer": "Raimon Land Public Company Limited", "district": "North Pattaya", "type": "кондоминиум", "buildings": "1", "floors": "38", "units": "311", "completion": "Q4 2028", "stage": "строится", "ownership": "фрихолд", "lat": 12.937155, "lng": 100.886186, "sea_m": 390}, {"id": "the_coral_pattaya", "name": "The Coral Pattaya", "name_th": "เดอะ คอรัล พัทยา", "developer": "Richly Field International Company Limited", "district": "East Pattaya", "type": "кондоминиум", "buildings": "8", "floors": "8", "units": "1447", "completion": "Q4 2027", "stage": "строится", "ownership": "фрихолд", "lat": 12.973984, "lng": 100.916173, "sea_m": 750}, {"id": "the_embassy_pattaya", "name": "The Embassy Pattaya", "name_th": "เอ็มบาสซี พัทยา", "developer": "The Embassy Development Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "3", "floors": "8", "units": "474", "completion": "Q2 2027", "stage": "строится", "ownership": "", "lat": 12.885547, "lng": 100.885901, "sea_m": 710}, {"id": "the_empire_tower", "name": "The Empire Tower", "name_th": "", "developer": "The Embassy Development Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "сдан", "ownership": "", "lat": 12.889537, "lng": 100.884703, "sea_m": 890}, {"id": "the_indeed_pattaya", "name": "The Indeed Condo Pattaya", "name_th": "ดิ อินดีด คอนโด พัทยา", "developer": "GRAND P PROPERTY COMPANY LIMITED", "district": "Jomtien", "type": "кондоминиум", "buildings": "2", "floors": "8", "units": "578", "completion": "Q3 2027", "stage": "строится", "ownership": "фрихолд", "lat": 12.887968, "lng": 100.886, "sea_m": 890}, {"id": "the_origin_pattaya", "name": "The Origin Pattaya", "name_th": "ดิ ออริจิ้น พัทยา", "developer": "Origin Property Public Company Limited", "district": "North Pattaya", "type": "кондоминиум", "buildings": "1", "floors": "8", "units": "560", "completion": "2026", "stage": "сдан", "ownership": "фрихолд", "lat": 12.941436, "lng": 100.90384, "sea_m": 2140}, {"id": "riviera_california", "name": "The Riviera California", "name_th": "ริเวียร่า แคลิฟอร์เนีย", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Thappraya", "type": "кондоминиум", "buildings": "1", "floors": "33", "units": "122", "completion": "Q1 2029", "stage": "проект", "ownership": "", "lat": 12.919833, "lng": 100.871996, "sea_m": 670}, {"id": "riviera_jomtien", "name": "The Riviera Jomtien", "name_th": "", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "сдан", "ownership": "", "lat": 12.8826, "lng": 100.886109, "sea_m": 550}, {"id": "riviera_palm_beach", "name": "The Riviera Palm Beach", "name_th": "เดอะ ริเวียร่า ปาล์ม บีช", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "1", "floors": "47", "units": "298", "completion": "Q4 2029", "stage": "строится", "ownership": "", "lat": 12.967925, "lng": 100.884873, "sea_m": 210}, {"id": "riviera_santa_monica", "name": "The Riviera Santa Monica", "name_th": "เดอะ ริเวียร่า ซานตา มอนิกา", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "1", "floors": "34", "units": "446", "completion": "Q4 2028", "stage": "строится", "ownership": "", "lat": 12.875491, "lng": 100.896212, "sea_m": 980}, {"id": "riviera_wongamat", "name": "The Riviera Wongamat Beach", "name_th": "", "developer": "The Riviera Group Property Sales & Management Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "сдан", "ownership": "", "lat": 12.965858, "lng": 100.885872, "sea_m": 240}, {"id": "twin_tower_jomtien", "name": "The Twin Tower Jomtien", "name_th": "", "developer": "", "district": "Jomtien", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "не указано", "ownership": "", "lat": 12.892593, "lng": 100.87824, "sea_m": 570}, {"id": "wyndham_grand_wongamat", "name": "Wyndham Grand Residences Wongamat", "name_th": "วินด์แฮม แกรนด์ วงศ์อมาตย์", "developer": "Habitat Group Co., Ltd.", "district": "Wongamat", "type": "кондоминиум", "buildings": "1", "floors": "36", "units": "385", "completion": "2026", "stage": "строится", "ownership": "фрихолд", "lat": 12.955936, "lng": 100.885958, "sea_m": 290}, {"id": "wyndham_jomtien_pattaya", "name": "Wyndham Jomtien Pattaya", "name_th": "", "developer": "Siam Inter World Asset", "district": "Jomtien", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "не указано", "ownership": "", "lat": 12.86781, "lng": 100.902131, "sea_m": 1070}, {"id": "zenith", "name": "Zenith Pattaya", "name_th": "เซนิธ คอนโด พัทยา", "developer": "SLR Development Co., Ltd.", "district": "Thappraya", "type": "кондоминиум", "buildings": "3", "floors": "7", "units": "582", "completion": "Q4 2028", "stage": "строится", "ownership": "", "lat": 12.910228, "lng": 100.87193, "sea_m": 1380}, {"id": "zenith_pattaya_2", "name": "Zenith Pattaya II", "name_th": "", "developer": "SLR Development Co., Ltd.", "district": "Thappraya", "type": "кондоминиум", "buildings": "", "floors": "", "units": "", "completion": "", "stage": "строится", "ownership": "", "lat": 12.910228, "lng": 100.872426, "sea_m": 1420}, {"id": "zensiri_residence", "name": "Zensiri Residences Jomtien", "name_th": "เซนสิริ เรสซิเดนซ์", "developer": "ESS Developments Co., Ltd.", "district": "Jomtien", "type": "кондоминиум", "buildings": "2", "floors": "7", "units": "126", "completion": "Q4 2026", "stage": "не указано", "ownership": "", "lat": 12.89676, "lng": 100.883039, "sea_m": 1270}, {"id": "zire_wongamat", "name": "Zire Wongamat", "name_th": "", "developer": "Raimon Land Public Company Limited", "district": "Wongamat", "type": "кондоминиум", "buildings": "2", "floors": "54", "units": "439", "completion": "2014", "stage": "сдан", "ownership": "фрихолд", "lat": 12.961491, "lng": 100.886728, "sea_m": 250}], "prices": [{"project_id": "love_it_wongamat", "type": "", "area": "", "price": 2600000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_palm_beach", "type": "", "area": "", "price": 7851000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "once_wongamat", "type": "", "area": "", "price": 7400000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "", "area": "", "price": 4222680.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "soondri_wongamat", "type": "", "area": "", "price": 8960000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "aquarous", "type": "", "area": "", "price": 5300000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_malibu", "type": "", "area": "", "price": 3636000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "seaspire", "type": "", "area": "", "price": 5107331.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "dcondo_vite", "type": "1BR", "area": "23.5", "price": 1890000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "dcondo_vite", "type": "2BR", "area": "42.75", "price": 3844000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "love_it_wongamat", "type": "1BR", "area": "30", "price": 3100000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "love_it_wongamat", "type": "2BR", "area": "52", "price": 5200000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_beach", "type": "2BR", "area": "40", "price": 2915000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "twin_tower_jomtien", "type": "1BR", "area": "26", "price": 1858500.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zenith_pattaya_2", "type": "2BR", "area": "46", "price": 5980000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_california", "type": "1BR", "area": "33", "price": 4329700.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_california", "type": "2BR", "area": "61", "price": 7663500.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_california", "type": "3BR", "area": "134", "price": 24345357.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "beverly_hills", "type": "Studio", "area": "24", "price": 2320000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "beverly_hills", "type": "1BR", "area": "31", "price": 2728000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "beverly_hills", "type": "2BR", "area": "53", "price": 4770000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "beverly_hills", "type": "3BR", "area": "111", "price": 12765000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_santa_monica", "type": "1BR", "area": "29", "price": 3240000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-11-30", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_world_pattaya", "type": "2BR", "area": "52", "price": 5100000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_world_pattaya", "type": "1BR", "area": "33", "price": 3220000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_world_pattaya", "type": "Studio", "area": "24", "price": 2590000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire", "type": "2BR", "area": "41", "price": 6840000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire", "type": "1BR", "area": "40", "price": 4720000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire", "type": "1BR", "area": "25", "price": 3490000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire_noble", "type": "1BR", "area": "34", "price": 3199000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire_noble", "type": "1BR plus", "area": "43.5", "price": 4742000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire_noble", "type": "2BR", "area": "60", "price": 7140000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "grand_solaire_noble", "type": "2BR big", "area": "92", "price": 10948000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "harmonia_city_garden", "type": "2BR", "area": "50", "price": 5341905.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "harmonia_city_garden", "type": "1BR", "area": "23", "price": 2493467.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "harmonia_city_garden", "type": "1BR", "area": "26", "price": 3300000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "Penthouse", "area": "121", "price": 32783400.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "2BR", "area": "77", "price": 11595000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lumina_pool_villa", "type": "Villa 4BR", "area": "432", "price": 23500000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lumina_pool_villa", "type": "Villa 4BR", "area": "350.15", "price": 16800000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lumina_pool_villa", "type": "Villa 3BR", "area": "299.7", "price": 12000000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "once_wongamat", "type": "3BR", "area": "123", "price": 34041000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "once_wongamat", "type": "2BR", "area": "88", "price": 20191500.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "pristine_park_3", "type": "2BR", "area": "58", "price": 7078440.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "pristine_park_3", "type": "1BR", "area": "29.00", "price": 2530241.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "pristine_park_3", "type": "Studio", "area": "25.07", "price": 2027000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "pty_residence_sai_1", "type": "1BR", "area": "25.75", "price": 4590000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "pty_residence_sai_1", "type": "1BR plus", "area": "32.75", "price": 5420000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "pty_residence_sai_1", "type": "2BR", "area": "65.75", "price": 13500000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "secret_garden_condominium", "type": "1BR", "area": "34", "price": 4415000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "secret_garden_condominium", "type": "2BR", "area": "77", "price": 9718000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "secret_garden_condominium", "type": "1BR", "area": "46", "price": 6110000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "secret_garden_condominium", "type": "1BR", "area": "40", "price": 4890000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_beach", "type": "3BR", "area": "58", "price": 4224000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_beach", "type": "Studio", "area": "22", "price": 1420000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_beach", "type": "1BR", "area": "33", "price": 2289000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_oasis", "type": "2BR", "area": "58", "price": 5144000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_oasis", "type": "1BR", "area": "40", "price": 2956000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_oasis", "type": "Studio", "area": "27", "price": 2640000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "soondri_wongamat", "type": "Villa", "area": "245", "price": 81360000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "soondri_wongamat", "type": "Penthouse", "area": "193", "price": 77206000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "soondri_wongamat", "type": "2BR plus", "area": "107", "price": 36079000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "soondri_wongamat", "type": "2BR", "area": "60", "price": 18660000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_indeed_pattaya", "type": "2BR", "area": "57.8", "price": 3890000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_indeed_pattaya", "type": "1BR", "area": "33", "price": 1990000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_indeed_pattaya", "type": "Studio", "area": "26", "price": 1490000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "panora_estuaria", "type": "1BR", "area": "47", "price": 6880000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "panora_estuaria", "type": "2BR", "area": "93", "price": 15564000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "panora_estuaria", "type": "3BR", "area": "153", "price": 24502000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "panora_estuaria", "type": "Penthouse", "area": "282.58", "price": 79382000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_california", "type": "Studio", "area": "24", "price": 3144000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_palm_beach", "type": "3BR", "area": "104", "price": 33701560.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_palm_beach", "type": "2BR", "area": "61", "price": 12620075.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_santa_monica", "type": "2BR", "area": "50", "price": 4325000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_santa_monica", "type": "3BR", "area": "106", "price": 15988828.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_santa_monica", "type": "4BR", "area": "180", "price": 27900000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "twin_tower_jomtien", "type": "2BR", "area": "40", "price": 2871750.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "twin_tower_jomtien", "type": "1BR", "area": "44", "price": 3134250.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "whale_marina_condo", "type": "2BR", "area": "74", "price": 7589966.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "whale_marina_condo", "type": "1BR", "area": "43", "price": 4515946.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "whale_marina_condo", "type": "Studio", "area": "31", "price": 2350000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zenith", "type": "1BR", "area": "30", "price": 2799000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zenith", "type": "2BR", "area": "65", "price": 6049000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zenith_pattaya_2", "type": "3BR", "area": "76", "price": 7599000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zenith_pattaya_2", "type": "1BR", "area": "34", "price": 3899000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zensiri_estate", "type": "Villa 3BR", "area": "339", "price": 20490000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zensiri_estate", "type": "Villa 5BR", "area": "417", "price": 28650000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zensiri_residence", "type": "3BR", "area": "134.21", "price": 10005356.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "zensiri_residence", "type": "2BR", "area": "104", "price": 8729000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "aquarous", "type": "2BR", "area": "79", "price": 11240000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "aquarous", "type": "3BR", "area": "173", "price": 31680000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "arom_jomtien", "type": "1BR junior", "area": "33", "price": 7757400.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "arom_jomtien", "type": "1BR", "area": "47", "price": 10961475.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "arom_jomtien", "type": "2BR", "area": "84", "price": 20094516.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "arom_wongamat", "type": "1BR", "area": "38", "price": 8112217.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "arom_wongamat", "type": "1BR plus", "area": "54", "price": 18122000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "arom_wongamat", "type": "2BR", "area": "82.6", "price": 17772918.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "celine_wongamat", "type": "2BR", "area": "77", "price": 10072000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "celine_wongamat", "type": "", "area": "", "price": 4573000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "copacabana_coral_reef", "type": "1BR", "area": "34.30", "price": 3699000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "copacabana_coral_reef", "type": "1BR", "area": "38.60", "price": 4154286.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "copacabana_coral_reef", "type": "1BR", "area": "44.80", "price": 6639898.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "copacabana_coral_reef", "type": "2BR", "area": "67.60", "price": 9515646.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "seaspire", "type": "1BR", "area": "38.16", "price": 6419000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "seaspire", "type": "2BR", "area": "66", "price": 12294713.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_life", "type": "1BR", "area": "34", "price": 4490000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_embassy_pattaya", "type": "2BR", "area": "51", "price": 4490000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_embassy_pattaya", "type": "1BR", "area": "33", "price": 2890000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-01", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_embassy_pattaya", "type": "2BR", "area": "51", "price": 6890000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_life", "type": "Studio", "area": "22.6", "price": 4590000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_life", "type": "1BR", "area": "34", "price": 5390000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_life", "type": "2BR", "area": "52", "price": 8790000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_life", "type": "Sky Penthouse", "area": "59", "price": 8290000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_world_pattaya", "type": "Studio", "area": "24", "price": 2890000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_world_pattaya", "type": "1BR", "area": "33", "price": 3390000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "embassy_world_pattaya", "type": "2BR", "area": "51.5", "price": 5290000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_california", "type": "2BR", "area": "68", "price": 12935000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_santa_monica", "type": "2BR", "area": "65", "price": 9081000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_santa_monica", "type": "3BR", "area": "106", "price": 20254000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "riviera_malibu", "type": "3+1BR Duplex", "area": "143.93", "price": 26825000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "Studio", "area": "32.38", "price": 4990000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "1BR", "area": "40.84", "price": 6000000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "2BR", "area": "86.05", "price": 13500000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "Studio", "area": "28.24", "price": 5573380.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "1BR", "area": "40.84", "price": 7458985.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "2BR", "area": "65.28", "price": 12081900.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "3BR", "area": "94.62", "price": 24033480.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "Penthouse", "area": "130.82", "price": 37937800.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "Studio", "area": "29.9", "price": 4579516.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "wyndham_jomtien_pattaya", "type": "Studio", "area": "34.7", "price": 5145438.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-21", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "love_it_wongamat", "type": "", "area": "", "price": 2340000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "lumina_pool_villa", "type": "", "area": "", "price": 12000000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "marina_golden_bay_2", "type": "", "area": "", "price": 3300000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "harmonia_city_garden", "type": "", "area": "", "price": 2450000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "olympus_city_garden", "type": "", "area": "", "price": 2100000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_oasis", "type": "Studio", "area": "26.95", "price": 3234702.0, "source_type": "price_list", "priority": 2, "valid_from": "2024-01-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": true, "resale": false}, {"project_id": "siam_oriental_oasis", "type": "1BR", "area": "48.22", "price": 5744139.0, "source_type": "price_list", "priority": 2, "valid_from": "2024-01-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": true, "resale": false}, {"project_id": "siam_oriental_oasis", "type": "2BR", "area": "57.91", "price": 6304247.0, "source_type": "price_list", "priority": 2, "valid_from": "2024-01-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": true, "resale": false}, {"project_id": "lucean_bay_jomtien", "type": "Shop", "area": "49.1", "price": 14177625.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-11-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "the_embassy_pattaya", "type": "Shop", "area": "48", "price": 8290000.0, "source_type": "price_list", "priority": 2, "valid_from": "2026-12-02", "entered_at": "2026-12-13", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_plaza", "type": "Shop", "area": "38.1", "price": 1995000.0, "source_type": "price_list", "priority": 2, "valid_from": "2024-01-01", "entered_at": "2026-12-13", "review": "approved", "yearOnly": true, "resale": false}, {"project_id": "the_empire_tower", "type": "", "area": "", "price": 2370000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "riviera_jomtien", "type": "", "area": "", "price": 4100000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "zire_wongamat", "type": "", "area": "", "price": 6500000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "riviera_ocean_drive", "type": "", "area": "", "price": 5890000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "seven_seas_cote_dazur", "type": "", "area": "", "price": 2150000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "riviera_wongamat", "type": "", "area": "", "price": 5500000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "siam_oriental_dream", "type": "", "area": "", "price": 2100000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": false}, {"project_id": "siam_oriental_star", "type": "", "area": "", "price": 1700000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "siam_oriental_tropical", "type": "", "area": "", "price": 2250000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}, {"project_id": "dusit_grand_park_1", "type": "", "area": "", "price": 2200000.0, "source_type": "agency_site", "priority": 1, "valid_from": "", "entered_at": "2026-12-14", "review": "approved", "yearOnly": false, "resale": true}], "rates": {"USD": {"per_thb": 0.029463759575721865, "note": "1 $ = 33.94 ฿, рыночный курс на 08.12.2026 (exchange-rates.org)"}, "RUB": {"per_thb": 2.43411, "note": "10 ฿ = 24.34 ₽, курс ЦБ РФ с 12.12.2026"}}, "built": "14.12.2026 23:24", "tileStyle": "https://tiles.openfreemap.org/styles/positron", "monarchPhone": "+66 95 576 7842"};
+const $ = id => document.getElementById(id);
+const TODAY = new Date();
+const DAY = 86400000;
+const dmy = s => s ? s.split('-').reverse().join('.') : '';
+const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ');
+const thb = n => num(n) + ' ฿';
+const usd = n => '≈ ' + num(Math.round(n * DATA.rates.USD.per_thb / 100) * 100) + ' $';
+const seaText = m => m == null ? '' : m < 1000 ? '~' + (Math.round(m / 10) * 10) + ' м' : '~' + (Math.round(m / 100) / 10).toString().replace('.', ',') + ' км';
+
+// ---- общая с картой логика цены (вставляется при сборке из build_map.py) ----
+// Действующая цена проекта по правилам 07_publishing.md и 01_data_model.md.
+// Цена решается отдельно по каждому типу квартир: прайс на 2BR не заменяет цену 1BR из другого источника.
+// Решение Максима 2026-12-13: цена из прайса остаётся на карте, даже если прайс устарел (2024 год и старше),
+// пока нет более свежего прайса; устаревший прайс получает пометку «устарел».
+const ageDays = r => (TODAY - new Date(r.valid_from)) / DAY;
+const isList = r => r.source_type === 'price_list';
+const isCom = r => /shop|commercial|коммерч/i.test(r.type || '');
+function srcLabel(r) {
+  if (!isList(r)) return 'цена с сайта' + (r.resale ? ' (вторичка)' : '') + ', без даты';
+  if (r.yearOnly) return 'по прайсу ' + r.valid_from.slice(0, 4) + ' г., устарел';
+  const age = ageDays(r);
+  return 'по прайсу от ' + dmy(r.valid_from) + (age > 180 ? ', устарел' : age > 120 ? ', уточняется' : '');
+}
+// Свежесть цены для цвета точки: те же пороги, что в подписи источника (07_publishing.md).
+const FRESH = {
+  fresh: ['#2e9e5b', 'прайс до 120 дней'],
+  check: ['#f0a030', 'прайс 121–180 дней, уточняется'],
+  stale: ['#d0453a', 'прайс старше 180 дней, устарел'],
+  approx: ['#8fb8e6', 'цена с сайта без даты, ориентировочно'],
+  none: ['#ffffff', 'цены нет'],
+};
+function freshOf(pr) {
+  if (!pr) return 'none';
+  const r = pr.row;
+  if (!isList(r)) return 'approx';
+  if (r.yearOnly) return 'stale';
+  const age = ageDays(r);
+  return age > 180 ? 'stale' : age > 120 ? 'check' : 'fresh';
+}
+// Цена за м² проекта: минимум по квартирам, у которых есть площадь (коммерция и цены «от» без площади не участвуют).
+function sqmOf(pr) {
+  if (!pr) return null;
+  const v = pr.types.filter(t => !isCom(t) && parseFloat(t.area) > 0).map(t => t.price / parseFloat(t.area));
+  return v.length ? Math.min(...v) : null;
+}
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+function priceFor(pid, withPending) {
+  const ok = r => r.review === 'approved' || r.review === 'corrected' || (withPending && r.review === 'pending');
+  const rows = DATA.prices.filter(r => r.project_id === pid && ok(r));
+  const groups = {};
+  rows.forEach(r => { const k = r.type || 'от'; (groups[k] = groups[k] || []).push(r); });
+  let picked = [];
+  Object.values(groups).forEach(g => {
+    // из нескольких прайсов действует самый свежий
+    const lists = g.filter(isList);
+    if (lists.length) { const last = lists.reduce((a, b) => (b.valid_from > a.valid_from ? b : a)).valid_from; g = g.filter(r => !isList(r) || r.valid_from === last); }
+    // прайс, пришедший после ручной правки, важнее её
+    g = g.filter(r => !(r.source_type === 'manual' && lists.some(l => l.valid_from > r.entered_at)));
+    if (!g.length) return;
+    const top = Math.max(...g.map(r => r.priority));
+    picked.push(g.filter(r => r.priority === top).reduce((a, b) => (b.price < a.price ? b : a)));
+  });
+  // цена «от» по проекту без типа не показывается рядом с ценами по типам из прайса
+  if (picked.some(isList)) picked = picked.filter(r => r.type || isList(r));
+  if (!picked.length) return null;
+  // коммерческие помещения показываются в списке типов, но цену «от» по проекту задают квартиры
+  const flats = picked.filter(r => !isCom(r));
+  const min = (flats.length ? flats : picked).reduce((a, b) => (b.price < a.price ? b : a));
+  return { price: min.price, label: srcLabel(min), row: min, pending: picked.some(r => r.review === 'pending'), types: picked };
+}
+
+
+// ---------------------------------------------------------------------------
+
+const THEMES = {
+  monarch: { name: 'Monarch', a: '#0C0C0A', a2: '#FDEE00', soft: '#F6F4EC' },
+  navy: { name: 'Классика', a: '#1d2f4e', a2: '#e9c98a', soft: '#f4f1ea' },
+  green: { name: 'Природа', a: '#20453a', a2: '#bfe3c0', soft: '#eff3ee' },
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('mdh_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('mdh_' + k, JSON.stringify(v)); } catch (e) { warn('Браузер не сохранил профиль агента (мало места): уменьшите логотип или фото.'); } },
+};
+const agent = Object.assign({ name: '', co: '', phone: '', tg: '', mail: '', logo: '', photo: '', theme: 'monarch' }, store.get('agent', {}));
+const S = { mode: store.get('mode', 'card'), pid: null, types: [], cardType: null, plans: {}, photos: [], site: '', pins: [] };
+
+// ---------- изображения: уменьшаем, чтобы PDF не весил сотни мегабайт ----------
+function readImage(file, max = 2000, type = 'image/jpeg') {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const g = c.getContext('2d');
+        if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+        g.drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL(type, 0.86));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function thumb(el, urls, onDel) {
+  el.innerHTML = urls.map((u, i) => `<span class="t" style="background-image:url('${u}')"><button data-i="${i}" title="Убрать">×</button></span>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); onDel(+b.dataset.i); });
+}
+
+// ---------- агент ----------
+const AF = { aName: 'name', aCo: 'co', aPhone: 'phone', aTg: 'tg', aMail: 'mail' };
+Object.entries(AF).forEach(([id, k]) => { $(id).value = agent[k]; $(id).addEventListener('input', () => { agent[k] = $(id).value; store.set('agent', agent); render(); }); });
+function agentThumbs() {
+  thumb($('aLogoT'), agent.logo ? [agent.logo] : [], () => { agent.logo = ''; store.set('agent', agent); agentThumbs(); render(); });
+  thumb($('aPhotoT'), agent.photo ? [agent.photo] : [], () => { agent.photo = ''; store.set('agent', agent); agentThumbs(); render(); });
+}
+$('aLogo').onchange = async e => { if (!e.target.files[0]) return; agent.logo = await readImage(e.target.files[0], 600, 'image/png'); store.set('agent', agent); agentThumbs(); render(); e.target.value = ''; };
+$('aPhoto').onchange = async e => { if (!e.target.files[0]) return; agent.photo = await readImage(e.target.files[0], 400); store.set('agent', agent); agentThumbs(); render(); e.target.value = ''; };
+function renderThemes() {
+  $('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<button data-k="${k}" class="${agent.theme === k ? 'on' : ''}"><i style="background:${t.a}"></i><i style="background:${t.a2}"></i>${t.name}</button>`).join('');
+  $('themes').querySelectorAll('button').forEach(b => b.onclick = () => { agent.theme = b.dataset.k; store.set('agent', agent); renderThemes(); applyTheme(); });
+}
+function applyTheme() {
+  const t = THEMES[agent.theme] || THEMES.monarch;
+  const r = document.documentElement.style;
+  r.setProperty('--a', t.a); r.setProperty('--a2', t.a2); r.setProperty('--soft', t.soft);
+  if (pmap && pmap.loaded()) pmap.setPaintProperty('pt', 'circle-color', t.a);
+}
+
+// ---------- объект ----------
+function fillList() {
+  const q = $('q').value.trim().toLowerCase();
+  const list = DATA.projects.filter(p => !q || [p.name, p.developer, p.district, p.name_th].join(' ').toLowerCase().includes(q));
+  $('proj').innerHTML = list.map(p => `<option value="${p.id}" ${p.id === S.pid ? 'selected' : ''}>${esc(p.name)} — ${esc(p.district || 'район не указан')}${priceFor(p.id, false) ? '' : ' · цены нет'}</option>`).join('');
+}
+$('q').addEventListener('input', fillList);
+$('proj').addEventListener('change', () => selectProject($('proj').value));
+const P = () => DATA.projects.find(p => p.id === S.pid);
+const PR = () => S.pid ? priceFor(S.pid, false) : null;
+const unitTypes = () => { const pr = PR(); return pr ? pr.types.filter(t => t.type).sort((a, b) => (isCom(a) - isCom(b)) || a.price - b.price) : []; };
+
+function autoDesc(p) {
+  const bits = [];
+  if (p.type) bits.push(p.type[0].toUpperCase() + p.type.slice(1) + (p.district ? ' в районе ' + p.district : ''));
+  else if (p.district) bits.push('Район ' + p.district);
+  const b = [];
+  if (p.buildings && p.buildings !== '1') b.push(p.buildings + ' ' + plural(+p.buildings, 'корпус', 'корпуса', 'корпусов'));
+  if (p.floors) b.push(p.floors + ' ' + plural(+p.floors, 'этаж', 'этажа', 'этажей'));
+  if (p.units) b.push(p.units + ' ' + plural(+p.units, 'квартира', 'квартиры', 'квартир'));
+  if (b.length) bits.push(b.join(', '));
+  if (p.sea_m != null) bits.push('до моря ' + seaText(p.sea_m) + ' по прямой');
+  if (p.completion) bits.push((p.stage === 'сдан' ? 'сдан' : 'сдача') + ' ' + p.completion);
+  if (p.developer) bits.push('застройщик ' + p.developer);
+  const t = bits.map(x => x[0].toUpperCase() + x.slice(1)).join('. ');
+  return t && !t.endsWith('.') ? t + '.' : t;
+}
+function selectProject(id) {
+  S.pid = id; S.plans = {}; S.photos = []; S.site = ''; S.pins = [];
+  const p = P();
+  const saved = store.get('txt_' + id, null);
+  $('tDesc').value = saved ? saved.desc : autoDesc(p);
+  $('tMore').value = saved ? saved.more : '';
+  $('tAmen').value = saved ? saved.amen : '';
+  ['cFloor', 'cView', 'cArea', 'cPrice'].forEach(i => $(i).value = '');
+  const ut = unitTypes();
+  S.types = ut.filter(t => !isCom(t)).slice(0, 4).map(t => t.type);
+  S.cardType = ut.length ? (ut.find(t => !isCom(t)) || ut[0]).type : null;
+  thumb($('photosT'), [], () => {}); thumb($('siteT'), [], () => {});
+  renderUnits(); render();
+}
+['tDesc', 'tMore', 'tAmen'].forEach(i => $(i).addEventListener('input', () => {
+  if (S.pid) store.set('txt_' + S.pid, { desc: $('tDesc').value, more: $('tMore').value, amen: $('tAmen').value });
+  render();
+}));
+['cFloor', 'cView', 'cArea', 'cPrice'].forEach(i => $(i).addEventListener('input', render));
+
+function renderUnits() {
+  const ut = unitTypes(), card = S.mode === 'card';
+  $('unitsLegend').textContent = card ? 'Квартира' : 'Квартиры в презентации';
+  if (!S.pid) { $('units').innerHTML = '<div class="hint">Выберите объект.</div>'; return; }
+  if (!ut.length) { $('units').innerHTML = '<div class="hint">По этому объекту нет цен по типам квартир. Цена в презентации будет «от» по проекту или «по запросу».</div>'; return; }
+  $('units').innerHTML = ut.map((t, i) => `<div class="unit">
+    <label><input type="${card ? 'radio' : 'checkbox'}" name="ut" data-t="${esc(t.type)}" ${card ? (S.cardType === t.type ? 'checked' : '') : (S.types.includes(t.type) ? 'checked' : '')}>
+      <span>${esc(isCom(t) ? 'Коммерческое помещение' : t.type)}${t.area ? ', от ' + t.area + ' м²' : ''}<br><span class="src">${esc(srcLabel(t))}</span></span>
+      <span class="pr">от ${thb(t.price)}</span></label>
+    ${card ? '' : `<label class="file"><input type="file" accept="image/*" data-plan="${esc(t.type)}"><span class="btn small">Планировка</span><span class="thumbs" data-pt="${esc(t.type)}"></span></label>`}
+  </div>`).join('');
+  $('units').querySelectorAll('input[name=ut]').forEach(inp => inp.onchange = () => {
+    if (card) S.cardType = inp.dataset.t;
+    else S.types = [...$('units').querySelectorAll('input[name=ut]:checked')].map(x => x.dataset.t);
+    render();
+  });
+  $('units').querySelectorAll('input[data-plan]').forEach(inp => inp.onchange = async () => {
+    if (!inp.files[0]) return;
+    S.plans[inp.dataset.plan] = await readImage(inp.files[0], 1800);
+    if (!S.types.includes(inp.dataset.plan)) S.types.push(inp.dataset.plan);
+    renderUnits(); render();
+  });
+  $('units').querySelectorAll('[data-pt]').forEach(el => { const k = el.dataset.pt; thumb(el, S.plans[k] ? [S.plans[k]] : [], () => { delete S.plans[k]; renderUnits(); render(); }); });
+}
+
+// ---------- фото и генплан ----------
+$('iPhotos').onchange = async e => {
+  for (const f of e.target.files) S.photos.push(await readImage(f, 2200));
+  e.target.value = ''; photosThumbs(); render();
+};
+function photosThumbs() { thumb($('photosT'), S.photos, i => { S.photos.splice(i, 1); photosThumbs(); render(); }); }
+$('iSite').onchange = async e => {
+  if (!e.target.files[0]) return;
+  S.site = await readImage(e.target.files[0], 2200); S.pins = [];
+  e.target.value = ''; thumb($('siteT'), [S.site], () => { S.site = ''; S.pins = []; thumb($('siteT'), [], () => {}); renderPins(); render(); });
+  renderPins(); render();
+};
+function renderPins() {
+  $('pins').innerHTML = S.pins.map((p, i) => `<div><b>${i + 1}</b><input type="text" data-i="${i}" value="${esc(p.label)}" placeholder="что здесь: бассейн, фитнес…"><button class="btn small" data-d="${i}">×</button></div>`).join('');
+  $('pins').querySelectorAll('input').forEach(inp => inp.oninput = () => { S.pins[+inp.dataset.i].label = inp.value; render(true); });
+  $('pins').querySelectorAll('button').forEach(b => b.onclick = () => { S.pins.splice(+b.dataset.d, 1); renderPins(); render(); });
+}
+
+// ---------- страницы ----------
+const img = (url, cls, h, empty) => `<div class="ph-img ${cls || ''} ${url ? '' : 'empty'}" data-empty="${esc(empty || 'нет изображения')}" style="${h ? 'height:' + h + ';' : ''}${url ? `background-image:url('${url}')` : ''}"></div>`;
+function contacts() {
+  const t = [];
+  if (agent.phone) t.push(esc(agent.phone));
+  if (agent.tg) t.push('Telegram ' + esc(agent.tg));
+  if (agent.mail) t.push(esc(agent.mail));
+  return t.join(' · ') || 'Monarch · ' + DATA.monarchPhone + ' (WhatsApp / Telegram)';
+}
+function agentBlock(big) {
+  return `<div class="agent">${agent.photo ? `<div class="ph2" style="background-image:url('${agent.photo}');${big ? 'width:30mm;height:30mm' : ''}"></div>` : ''}
+    <div><div class="who">${esc(agent.name || agent.co || 'Ваш агент')}</div>
+    ${agent.name && agent.co ? `<div class="ct">${esc(agent.co)}</div>` : ''}<div class="ct">${contacts()}</div></div>
+    ${agent.logo ? `<img class="logo" src="${agent.logo}" alt="">` : ''}</div>`;
+}
+const DISC = 'Цены справочные и не являются офертой. Цены указаны по иностранной квоте (Foreign Quota); источник и дата — рядом с ценой. Наличие квартир и актуальные цены уточняйте у агента.';
+function factsGrid(items) {
+  const f = items.filter(x => x[1]);
+  return f.length ? `<div class="facts">${f.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>` : '';
+}
+function amen() { return $('tAmen').value.split(',').map(s => s.trim()).filter(Boolean); }
+function chips(list) { return list.length ? `<div class="chips">${list.map(a => `<span>${esc(a)}</span>`).join('')}</div>` : ''; }
+function topbar(label) {
+  return `<div class="topbar">${agent.logo ? `<img src="${agent.logo}" alt="">` : `<span class="co-name">${esc(agent.co || 'Monarch')}</span>`}<span class="lbl">${label}</span></div>`;
+}
+
+function cardPage() {
+  const p = P(), pr = PR();
+  const t = unitTypes().find(x => x.type === S.cardType);
+  const lotPrice = +$('cPrice').value || 0;
+  const area = $('cArea').value || (t && t.area) || '';
+  let priceHtml;
+  if (lotPrice) priceHtml = `<div class="big">${thb(lotPrice)}</div><div class="meta">${usd(lotPrice)}<br>цена лота по данным агента · иностранная квота</div>`;
+  else if (t) priceHtml = `<div class="big">от ${thb(t.price)}</div><div class="meta">${usd(t.price)}<br>${esc(srcLabel(t))} · иностранная квота</div>`;
+  else if (pr) priceHtml = `<div class="big">от ${thb(pr.price)}</div><div class="meta">${usd(pr.price)}<br>${esc(pr.label)} · иностранная квота</div>`;
+  else priceHtml = `<div class="big">по запросу</div><div class="meta">Актуальную цену уточните у агента</div>`;
+  const tName = t ? (isCom(t) ? 'Коммерческое помещение' : t.type) : '';
+  return `<div class="page">
+    ${topbar('Карточка объекта')}
+    ${img(S.photos[0], '', '105mm', 'Добавьте рендер или фото — первое фото идёт на обложку')}
+    <div class="pad" style="display:flex;flex-direction:column;gap:5mm;flex:1;padding-top:7mm">
+      <div><h2 class="ttl" style="font-size:26pt">${esc(p.name)}</h2>
+        <div class="sub">${[p.developer, p.district ? p.district + ', Паттайя' : 'Паттайя'].filter(Boolean).map(esc).join(' · ')}</div></div>
+      ${factsGrid([['Квартира', tName], ['Площадь', area ? area + ' м²' : ''], ['Этаж', $('cFloor').value], ['Вид', $('cView').value],
+        ['Сдача', p.completion], ['Стадия', p.stage], ['До моря', p.sea_m != null ? seaText(p.sea_m) : ''], ['Собственность', p.ownership]])}
+      <div class="pricebox">${priceHtml}</div>
+      ${$('tDesc').value.trim() ? `<div class="txt" style="font-size:10pt">${esc($('tDesc').value.trim())}</div>` : ''}
+      ${chips(amen())}
+      <div class="grow"></div>
+      ${agentBlock(false)}
+      <div class="disc">${DISC}</div>
+    </div></div>`;
+}
+
+function presPages() {
+  const p = P(), pr = PR();
+  const sel = unitTypes().filter(t => S.types.includes(t.type));
+  const flats = sel.filter(t => !isCom(t));
+  const base = flats.length ? flats : sel;
+  let range = '';
+  if (base.length) {
+    const lo = Math.min(...base.map(t => t.price)), hi = Math.max(...base.map(t => t.price));
+    range = `<div class="big">${lo === hi ? 'от ' + thb(lo) : thb(lo) + ' – ' + num(hi) + ' ฿'}</div><div class="meta">${usd(lo)}${lo === hi ? '' : ' и выше'}<br>минимальные цены по выбранным типам · иностранная квота<br>${esc([...new Set(base.map(srcLabel))].join('; '))}</div>`;
+  } else if (pr) range = `<div class="big">от ${thb(pr.price)}</div><div class="meta">${usd(pr.price)}<br>${esc(pr.label)} · иностранная квота</div>`;
+  else range = `<div class="big">по запросу</div><div class="meta">Актуальную цену уточните у агента</div>`;
+  const loc = [p.district, 'Паттайя'].filter(Boolean).join(', ');
+  const pages = [];
+  // 1. Название на пол-страницы + основное
+  pages.push(`<div class="page">
+    <div class="hero">${img(S.photos[0], '', '148mm', 'Добавьте рендер — он займёт верх первой страницы')}
+      ${agent.logo ? `<div class="logo"><img src="${agent.logo}" alt=""></div>` : ''}
+      <div class="ovl"><h2 class="ttl" style="font-size:38pt">${esc(p.name)}</h2><div class="sub">${esc([p.developer, loc].filter(Boolean).join(' · '))}</div></div></div>
+    <div class="pad" style="display:flex;flex-direction:column;gap:6mm;flex:1;padding-top:8mm">
+      ${factsGrid([['Тип', p.type], ['Сдача', p.completion], ['Стадия', p.stage], ['До моря', p.sea_m != null ? seaText(p.sea_m) : ''],
+        ['Корпусов', p.buildings], ['Этажей', p.floors], ['Квартир', p.units], ['Собственность', p.ownership]])}
+      <div class="pricebox">${range}</div>
+      ${$('tDesc').value.trim() ? `<div class="txt">${esc($('tDesc').value.trim())}</div>` : ''}
+    </div><div class="pnum">1 / 5</div></div>`);
+  // 2. Дополнительно
+  const gal = S.photos.slice(1, 5);
+  pages.push(`<div class="page">${topbar(esc(p.name))}
+    <div class="pad" style="display:flex;flex-direction:column;gap:6mm;flex:1;padding-top:2mm">
+      <div class="gal">${(gal.length ? gal : [null, null, null, null]).map(u => img(u, '', '', 'фото комплекса')).join('')}</div>
+      ${$('tMore').value.trim() ? `<div><div class="sec-t">О комплексе</div><div class="txt">${esc($('tMore').value.trim())}</div></div>` : ''}
+      ${amen().length ? `<div><div class="sec-t">Для жителей</div>${chips(amen())}</div>` : ''}
+    </div><div class="pnum">2 / 5</div></div>`);
+  // 3. Планировки
+  const pl = sel.slice(0, 4);
+  pages.push(`<div class="page">${topbar('Планировки')}
+    <div class="pad" style="display:flex;flex-direction:column;gap:5mm;flex:1;padding-top:2mm">
+      ${pl.length ? `<div class="plans ${pl.length === 1 ? 'one' : ''}" style="flex:1;grid-auto-rows:1fr">${pl.map(t => `<div class="plan">${img(S.plans[t.type], '', '', 'загрузите планировку ' + (t.type || ''))}
+        <div class="pl"><b>${esc(isCom(t) ? 'Коммерческое помещение' : t.type)}${t.area ? ` <span style="font-weight:500">от ${esc(t.area)} м²</span>` : ''}</b>
+        <span class="p">от ${thb(t.price)}<span class="s">${esc(srcLabel(t))}</span></span></div></div>`).join('')}</div>`
+        : '<div class="hint" style="font-size:11pt">Отметьте типы квартир в панели слева.</div>'}
+      ${sel.length > 4 ? `<div class="hint">В презентацию вошли первые 4 типа из ${sel.length}.</div>` : ''}
+    </div><div class="pnum">3 / 5</div></div>`);
+  // 4. Генплан
+  pages.push(`<div class="page">${topbar('Генплан и инфраструктура')}
+    <div class="pad" style="display:flex;flex-direction:column;flex:1;padding-top:2mm">
+      <div class="site ph-img ${S.site ? '' : 'empty'}" id="sitePlan" data-empty="Загрузите генплан. Клик по генплану в превью ставит пронумерованную метку." style="${S.site ? `background-image:url('${S.site}')` : ''}">
+        ${S.pins.map((q, i) => `<span class="pin" style="left:${q.x}%;top:${q.y}%">${i + 1}</span>`).join('')}</div>
+      ${S.pins.some(q => q.label) ? `<div class="legendp">${S.pins.map((q, i) => `<div><b>${i + 1}</b>${esc(q.label || '')}</div>`).join('')}</div>` : ''}
+    </div><div class="pnum">4 / 5</div></div>`);
+  // 5. Контакты и карта
+  pages.push(`<div class="page">${topbar('Расположение и контакты')}
+    <div class="pad" style="display:flex;flex-direction:column;gap:7mm;flex:1;padding-top:2mm">
+      <div><div class="sec-t">Расположение</div>
+        <div class="mapbox" id="pmapBox">${p.lat ? '<div id="pmap" style="position:absolute;inset:0"></div>' : '<div class="ph-img empty" data-empty="У объекта нет координат" style="height:100%"></div>'}</div>
+        <div class="sub" style="font-size:10pt">${esc(loc)}${p.sea_m != null ? ' · до моря ' + seaText(p.sea_m) + ' по прямой' : ''}${p.lat ? ` · <a href="https://maps.google.com/?q=${p.lat},${p.lng}" style="color:inherit">Google Maps</a>` : ''}</div></div>
+      <div class="grow"></div>
+      <div class="sec-t">Ваш агент</div>
+      ${agentBlock(true)}
+      <div class="disc">${DISC} Изображения — материалы застройщика.</div>
+    </div><div class="pnum">5 / 5</div></div>`);
+  return pages.join('');
+}
+
+let pmap = null, pmapFor = null;
+function mountMap() {
+  const p = P();
+  const el = $('pmap');
+  if (!el || !p || !p.lat || typeof maplibregl === 'undefined') return;
+  const t = THEMES[agent.theme] || THEMES.monarch;
+  if (pmap) { pmap.remove(); pmap = null; }
+  pmap = new maplibregl.Map({ container: el, style: DATA.tileStyle, center: [p.lng, p.lat], zoom: 14, interactive: false,
+    attributionControl: { compact: true }, preserveDrawingBuffer: true });
+  pmap.on('load', () => {
+    pmap.addSource('pt', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] } } });
+    pmap.addLayer({ id: 'halo', type: 'circle', source: 'pt', paint: { 'circle-radius': 18, 'circle-color': '#ffffff', 'circle-opacity': .85 } });
+    pmap.addLayer({ id: 'pt', type: 'circle', source: 'pt', paint: { 'circle-radius': 9, 'circle-color': t.a, 'circle-stroke-width': 3, 'circle-stroke-color': t.a2 } });
+  });
+  pmapFor = p.id;
+}
+
+function warnings() {
+  const w = [];
+  if (!S.pid) return '';
+  if (!S.photos.length) w.push('нет фото для обложки');
+  if (S.mode === 'pres' && S.types.some(t => !S.plans[t])) w.push('не у всех выбранных квартир есть планировка');
+  if (S.mode === 'pres' && !S.site) w.push('нет генплана');
+  if (!agent.name && !agent.phone) w.push('не заполнены контакты агента — будет телефон Monarch');
+  return w.length ? 'Перед сохранением: ' + w.join('; ') + '.' : '';
+}
+
+let mapNeedsMount = true;
+function render(soft) {
+  applyTheme();
+  const brochure = S.mode === 'brochure';
+  $('pages').hidden = brochure; $('broch').hidden = !brochure; $('objPanel').hidden = brochure; $('foot').hidden = brochure;
+  $('cardExtra').hidden = S.mode !== 'card'; $('moreRow').hidden = S.mode !== 'pres'; $('siteRow').hidden = S.mode !== 'pres';
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  if (brochure) return;
+  if (!S.pid) { $('pages').innerHTML = '<div class="page"><div class="pad"><div class="ph-img empty" data-empty="Выберите объект в панели слева" style="height:120mm"></div></div></div>'; $('warn').textContent = ''; return; }
+  // сохраняем карту между перерисовками: снимаем живой узел и возвращаем его на место
+  const keep = pmap && pmapFor === S.pid && S.mode === 'pres' ? $('pmap') : null;
+  $('pages').innerHTML = `<div class="cap">Превью. Так страницы выглядят в PDF.</div>` + (S.mode === 'card' ? cardPage() : presPages());
+  if (S.mode === 'pres') {
+    if (keep && $('pmap')) $('pmap').replaceWith(keep); else mountMap();
+    const sp = $('sitePlan');
+    if (sp && S.site) sp.onclick = e => {
+      if (e.target.classList.contains('pin')) return;
+      const r = sp.getBoundingClientRect();
+      S.pins.push({ x: +((e.clientX - r.left) / r.width * 100).toFixed(2), y: +((e.clientY - r.top) / r.height * 100).toFixed(2), label: '' });
+      renderPins(); render();
+      const inputs = $('pins').querySelectorAll('input'); if (inputs.length) inputs[inputs.length - 1].focus();
+    };
+    if (sp && S.site) sp.style.cursor = 'crosshair';
+  } else if (pmap) { pmap.remove(); pmap = null; pmapFor = null; }
+  $('warn').textContent = warnings();
+  const p = P();
+  document.title = (S.mode === 'card' ? 'Карточка' : 'Презентация') + ' — ' + p.name;
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { S.mode = b.dataset.m; store.set('mode', S.mode); renderUnits(); render(); });
+$('printBtn').onclick = () => window.print();
+
+// ---------- брошюра застройщика ----------
+let bBytes = null, bName = '', bDel = new Set(), bCount = 0;
+const drop = $('drop');
+drop.onclick = () => $('bFile').click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) loadPdf(e.dataTransfer.files[0]); };
+$('bFile').onchange = e => { if (e.target.files[0]) loadPdf(e.target.files[0]); e.target.value = ''; };
+async function pdfjsReady() {
+  if (!window.pdfjsLib) throw new Error('не загрузилась библиотека просмотра PDF (нужен интернет)');
+  if (!pdfjsLib.GlobalWorkerOptions.workerPort) {
+    const src = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const code = await (await fetch(src)).text();
+    pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+  }
+}
+async function loadPdf(file) {
+  bName = file.name.replace(/\.pdf$/i, '');
+  bBytes = new Uint8Array(await file.arrayBuffer());
+  $('bCtl').hidden = false; $('bPages').innerHTML = ''; $('bInfo').textContent = 'Читаю PDF…';
+  try {
+    await pdfjsReady();
+    const doc = await pdfjsLib.getDocument({ data: bBytes.slice() }).promise;
+    bCount = doc.numPages; bDel = new Set([bCount - 1]);
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const vp = page.getViewport({ scale: 1 });
+      const sc = 260 / vp.width, v2 = page.getViewport({ scale: sc });
+      const c = document.createElement('canvas'); c.width = v2.width; c.height = v2.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: v2 }).promise;
+      const d = document.createElement('div'); d.className = 'bp'; d.dataset.i = i - 1;
+      d.appendChild(c); d.insertAdjacentHTML('beforeend', `<div class="n"><span>стр. ${i}</span><b></b></div>`);
+      d.onclick = () => { const k = +d.dataset.i; bDel.has(k) ? bDel.delete(k) : bDel.add(k); paintDel(); };
+      $('bPages').appendChild(d);
+    }
+    paintDel();
+  } catch (e) { $('bInfo').textContent = 'Не удалось открыть PDF: ' + e.message; }
+}
+function paintDel() {
+  document.querySelectorAll('.bp').forEach(d => { const del = bDel.has(+d.dataset.i); d.classList.toggle('del', del); d.querySelector('b').textContent = del ? 'удалить' : ''; });
+  $('bInfo').innerHTML = `Страниц: ${bCount}. Кликом отметьте страницы с контактами застройщика — они не войдут в брошюру (по умолчанию отмечена последняя). Останется ${bCount - bDel.size}.` + (agent.logo ? '' : ' <b>Логотип агента не загружен — загрузите его в профиле агента.</b>');
+}
+$('bGo').onclick = async () => {
+  if (!bBytes) return;
+  if (!window.PDFLib) { $('bInfo').textContent = 'Не загрузилась библиотека PDF (нужен интернет).'; return; }
+  $('bInfo').textContent = 'Собираю брошюру…';
+  try {
+    const { PDFDocument, rgb } = PDFLib;
+    const src = await PDFDocument.load(bBytes, { ignoreEncryption: true });
+    const out = await PDFDocument.create();
+    const keep = src.getPageIndices().filter(i => !bDel.has(i));
+    const pages = await out.copyPages(src, keep);
+    let logo = null;
+    if (agent.logo) logo = agent.logo.startsWith('data:image/png') ? await out.embedPng(agent.logo) : await out.embedJpg(agent.logo);
+    const pos = $('bPos').value, k = +$('bSize').value, back = $('bBack').checked;
+    pages.forEach(pg => {
+      out.addPage(pg);
+      if (!logo) return;
+      const { width: W, height: H } = pg.getSize();
+      const w = W * k, h = w * logo.height / logo.width, m = W * 0.03, pad = w * 0.08;
+      const x = pos.endsWith('r') ? W - m - w : m, y = pos.startsWith('t') ? H - m - h : m;
+      if (back) pg.drawRectangle({ x: x - pad, y: y - pad, width: w + 2 * pad, height: h + 2 * pad, color: rgb(1, 1, 1), opacity: 0.92 });
+      pg.drawImage(logo, { x, y, width: w, height: h });
+    });
+    out.setTitle(bName); out.setProducer('MONARCH DEVELOPER HUB');
+    const blob = new Blob([await out.save()], { type: 'application/pdf' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = bName + ' — ' + (agent.co || 'брошюра') + '.pdf';
+    document.body.appendChild(a); a.click(); a.remove();
+    $('bInfo').textContent = `Готово: ${keep.length} стр., файл ${(blob.size / 1048576).toFixed(1)} МБ скачан.`;
+  } catch (e) { $('bInfo').textContent = 'Ошибка сборки: ' + e.message; }
+};
+
+// ---------- старт ----------
+agentThumbs(); renderThemes(); fillList();
+// Ссылка с карты: presentation_builder.html?p=<id проекта>&m=card|pres|brochure
+const qs = new URLSearchParams(location.search);
+if (['card', 'pres', 'brochure'].includes(qs.get('m'))) { S.mode = qs.get('m'); store.set('mode', S.mode); }
+const wanted = DATA.projects.find(p => p.id === qs.get('p'));
+const first = wanted || DATA.projects.find(p => priceFor(p.id, false) && p.lat);
+if (first) { selectProject(first.id); fillList(); renderUnits(); render(); } else { renderUnits(); render(); }
+if (wanted) { const o = $('proj').querySelector(`option[value="${wanted.id}"]`); if (o) o.scrollIntoView({ block: 'nearest' }); }
+</script>
+</body>
+</html>
