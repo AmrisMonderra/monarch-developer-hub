@@ -5,22 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>MONARCH DEVELOPER HUB</title>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,600&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#FDEE00; font-family:'Onest',system-ui,sans-serif; color:#0C0C0A; }
-  main { max-width:520px; padding:32px 24px; }
-  .kick { display:inline-block; background:#0C0C0A; color:#FDEE00; font-weight:800; font-size:12px; letter-spacing:.12em; padding:3px 11px; border-radius:999px; }
-  h1 { font-size:30px; font-weight:800; margin:10px 0 24px; letter-spacing:-.01em; }
-  a { display:block; background:#0C0C0A; color:#FDEE00; text-decoration:none; border-radius:14px; padding:16px 18px; margin-bottom:12px; font-weight:800; font-size:18px; }
-  a small { display:block; color:#d8d29a; font-weight:400; font-size:13px; margin-top:3px; }
-  a:hover { background:#2a2a25; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'Inter',system-ui,sans-serif; color:#141A2E;
+    background:radial-gradient(60% 50% at 20% 15%,#DCE0FB 0,transparent 70%),radial-gradient(50% 45% at 85% 85%,#E9E2FA 0,transparent 70%),#EEF0F5; }
+  main { width:min(520px,100% - 32px); padding:30px 26px 24px; border-radius:28px; background:rgba(255,255,255,.72); -webkit-backdrop-filter:saturate(160%) blur(22px); backdrop-filter:saturate(160%) blur(22px);
+    border:1px solid rgba(255,255,255,.9); box-shadow:0 30px 60px -30px rgba(20,26,46,.35),inset 0 1px 0 #fff; }
+  .kick { color:#3F48B5; font-weight:600; font-size:11px; letter-spacing:.16em; }
+  h1 { font-family:'Literata',Georgia,serif; font-size:30px; font-weight:600; margin:6px 0 22px; letter-spacing:-.01em; }
+  a { display:block; text-decoration:none; color:#141A2E; background:#fff; border:1px solid rgba(20,26,46,.1); border-radius:18px; padding:15px 18px; margin-bottom:10px; font-weight:600; font-size:17px; transition:transform .15s, border-color .15s; }
+  a small { display:block; color:#5E6578; font-weight:400; font-size:13px; margin-top:3px; }
+  a:hover { transform:translateY(-1px); border-color:#6E78E6; }
+  a.main { background:linear-gradient(100deg,#6E78E6,#9C8DEA); color:#fff; border:0; box-shadow:0 16px 30px -16px rgba(110,120,230,.95); }
+  a.main small { color:rgba(255,255,255,.85); }
 </style>
 </head>
 <body>
 <main>
   <span class="kick">MONARCH DEVELOPER HUB</span>
   <h1>Паттайя: проекты и цены</h1>
-  <a href="map/">Карта проектов<small>районы, цены, фильтры по бюджету и до моря</small></a>
+  <a class="main" href="map/">Карта проектов<small>районы, цены, акции, фото и места рядом</small></a>
   <a href="map/presentation_builder.html">Презентация для клиента<small>карточка, 5 страниц или брошюра застройщика с вашим логотипом</small></a>
   <a href="news/">Что нового<small>дневник разработки: что добавлено и исправлено за день</small></a>
 </main>

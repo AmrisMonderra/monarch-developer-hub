@@ -5,39 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Что нового — MONARCH DEVELOPER HUB</title>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,600&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; background:#F7F5EE; font-family:'Onest',system-ui,sans-serif; color:#0C0C0A; }
-  header { background:#FDEE00; padding:28px 20px 22px; }
-  .w { max-width:680px; margin:0 auto; }
-  .kick { display:inline-block; background:#0C0C0A; color:#FDEE00; font-weight:800; font-size:12px; letter-spacing:.12em; padding:3px 11px; border-radius:999px; text-decoration:none; }
-  h1 { font-size:28px; font-weight:800; margin:10px 0 4px; }
-  header p { margin:0; color:#3a3a33; }
+  body { margin:0; font-family:'Inter',system-ui,sans-serif; color:#141A2E;
+    background:radial-gradient(50% 30% at 15% 0,#DCE0FB 0,transparent 70%),radial-gradient(45% 30% at 90% 10%,#E9E2FA 0,transparent 70%),#EEF0F5; }
+  header { padding:30px 20px 10px; }
+  .w { max-width:700px; margin:0 auto; }
+  .kick { color:#3F48B5; font-weight:600; font-size:11px; letter-spacing:.16em; text-decoration:none; }
+  h1 { font-family:'Literata',Georgia,serif; font-size:32px; font-weight:600; margin:6px 0 4px; letter-spacing:-.01em; }
+  header p { margin:0; color:#5E6578; }
   main { padding:8px 20px 40px; }
-  .road { list-style:none; padding:0; margin:18px 0 4px; display:flex; flex-wrap:wrap; gap:8px; }
-  .road li { background:#fff; border-radius:12px; padding:8px 11px; box-shadow:0 1px 0 #e6e1cf; display:flex; flex-direction:column; min-width:92px; }
-  .road li em { font-style:normal; font-size:11px; font-weight:800; color:#6b6a5f; }
-  .road li span { font-weight:700; font-size:13.5px; line-height:1.25; }
-  .road li small { font-size:11px; color:#8a897d; margin-top:2px; }
-  .road li.now { background:#0C0C0A; color:#FDEE00; } .road li.now em, .road li.now small { color:#d8d29a; }
-  .rt { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#6b6a5f; font-weight:800; margin-top:18px; }
-  .note { font-size:13px; color:#6b6a5f; margin:22px 4px 0; line-height:1.5; }
+  .road { list-style:none; padding:0; margin:14px 0 4px; display:flex; flex-wrap:wrap; gap:8px; }
+  .road li { background:rgba(255,255,255,.75); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.9);
+    border-radius:16px; padding:8px 12px; box-shadow:0 10px 24px -18px rgba(20,26,46,.4); display:flex; flex-direction:column; min-width:96px; }
+  .road li em { font-style:normal; font-size:11px; font-weight:600; color:#3F48B5; }
+  .road li span { font-weight:600; font-size:13.5px; line-height:1.25; }
+  .road li small { font-size:11px; color:#8C92A3; margin-top:2px; }
+  .road li.now { background:linear-gradient(100deg,#6E78E6,#9C8DEA); color:#fff; border:0; } .road li.now em, .road li.now small { color:rgba(255,255,255,.85); }
+  .rt { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8C92A3; font-weight:600; margin-top:22px; }
+  .note { font-size:13px; color:#5E6578; margin:22px 4px 0; line-height:1.5; }
   .ver { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
-  .ver em { font-style:normal; font-weight:800; font-size:12px; background:#F2EFE3; border-radius:999px; padding:2px 9px; }
-  .ver strong { font-size:13px; background:#FDEE00; border-radius:999px; padding:2px 10px; }
-  section { display:flex; gap:18px; background:#fff; border-radius:18px; padding:18px 20px 12px; margin-top:16px; box-shadow:0 1px 0 #e6e1cf; }
-  .day { flex:none; width:74px; height:84px; border-radius:14px; background:#0C0C0A; color:#FDEE00; text-align:center;
-         display:flex; flex-direction:column; justify-content:center; position:sticky; top:12px; }
-  .day b { font-size:36px; line-height:1; font-weight:800; }
-  .day span { font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-top:2px; }
-  .day i { font-style:normal; font-size:10px; color:#d8d29a; margin-top:4px; }
+  .ver em { font-style:normal; font-weight:600; font-size:12px; background:#EEF0F5; border-radius:999px; padding:2px 9px; }
+  .ver strong { font-size:12.5px; font-weight:600; background:#ECEEFD; color:#3F48B5; border-radius:999px; padding:2px 10px; }
+  section { display:flex; gap:18px; background:rgba(255,255,255,.78); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.9);
+    border-radius:24px; padding:18px 20px 12px; margin-top:14px; box-shadow:0 18px 40px -26px rgba(20,26,46,.45); }
+  .day { flex:none; width:74px; height:84px; border-radius:18px; background:linear-gradient(160deg,#6E78E6,#9C8DEA); color:#fff; text-align:center;
+         display:flex; flex-direction:column; justify-content:center; position:sticky; top:12px; box-shadow:0 12px 24px -14px rgba(110,120,230,.9); }
+  .day b { font-family:'Literata',Georgia,serif; font-size:34px; line-height:1; font-weight:600; }
+  .day span { font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; margin-top:3px; }
+  .day i { font-style:normal; font-size:10px; color:rgba(255,255,255,.85); margin-top:3px; }
   .txt { flex:1; min-width:0; }
-  h3 { margin:2px 0 2px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#6b6a5f; }
+  h3 { margin:2px 0 2px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8C92A3; font-weight:600; }
   h3 ~ h3 { margin-top:10px; }
-  @media (max-width:480px) { section { gap:12px; padding:14px 14px 10px; } .day { width:58px; height:68px; } .day b { font-size:28px; } }
-  ul { margin:0 0 4px; padding-left:18px; line-height:1.45; font-size:15px; }
+  ul { margin:0 0 4px; padding-left:18px; line-height:1.5; font-size:15px; }
   li { margin:2px 0; }
-  nav a { color:#0C0C0A; font-weight:600; margin-right:14px; }
+  nav a { color:#3F48B5; font-weight:500; margin-right:14px; text-decoration:none; }
+  @media (max-width:480px) { section { gap:12px; padding:14px 14px 10px; } .day { width:58px; height:68px; } .day b { font-size:27px; } }
 </style>
 </head>
 <body>
